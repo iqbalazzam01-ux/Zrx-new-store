@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZRX STORE | Top Up Game via Gopay</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #00ff88; --gopay: #00aade; --dark-bg: #0f1216; --card-bg: #1c1f26; --border: #2d333b; }
+        body { background-color: var(--dark-bg); color: #fff; font-family: 'Inter', sans-serif; }
+        
+        .navbar { background: #161b22; border-bottom: 2px solid var(--primary); padding: 15px 0; }
+        .navbar-brand { font-weight: 800; color: var(--primary) !important; }
+
+        /* Game Selector */
+        .game-tabs { display: flex; gap: 15px; overflow-x: auto; padding: 20px 0; scrollbar-width: none; }
+        .game-card { 
+            min-width: 130px; background: var(--card-bg); border: 1px solid var(--border);
+            padding: 12px; border-radius: 15px; text-align: center; cursor: pointer; transition: 0.3s;
+        }
+        .game-card img { 
+            width: 80px; height: 80px; border-radius: 15px; margin-bottom: 8px; 
+            object-fit: cover; border: 2px solid transparent; 
+        }
+        .game-card span { font-size: 0.85rem; font-weight: 600; display: block; }
+        .game-card.active { border-color: var(--primary); background: rgba(0, 255, 136, 0.1); }
+        .game-card.active img { border-color: var(--primary); }
+
+        .section-card { background: var(--card-bg); border-radius: 15px; padding: 25px; margin-bottom: 20px; border: 1px solid var(--border); }
+        .section-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+        .section-num { background: var(--primary); color: #000; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: bold; }
+
+        /* Diamond Grid */
+        .dm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+        .dm-item { 
+            background: #252932; border: 1px solid var(--border); border-radius: 12px; padding: 15px; 
+            cursor: pointer; transition: 0.2s; text-align: center;
+        }
+        .dm-item:hover, .dm-item.active { border-color: var(--primary); background: rgba(0, 255, 136, 0.05); }
+        .dm-val { font-weight: 700; font-size: 1.1rem; }
+        .dm-price { font-size: 0.9rem; color: #00ff88; margin-top: 5px; font-weight: 600; }
+        
+        /* Payment Area */
+        .payment-box { 
+            border: 2px solid var(--gopay); border-radius: 12px; padding: 15px; 
+            display: flex; align-items: center; justify-content: space-between; background: rgba(0, 170, 222, 0.1);
+        }
+        .gopay-logo { height: 25px; }
+
+        .btn-checkout { 
+            background: var(--primary); color: #000; border: none; font-weight: 800; 
+            padding: 18px; border-radius: 15px; width: 100%; font-size: 1.2rem;
+            margin-top: 20px; transition: 0.3s;
+        }
+        .btn-checkout:hover { transform: scale(1.02); opacity: 0.9; }
+
+        input.form-control { background-color: #0d1117; border: 1px solid var(--border); color: white; }
+        input.form-control:focus { background-color: #0d1117; color: white; border-color: var(--primary); box-shadow: none; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-dark">
+    <div class="container text-center">
+        <a class="navbar-brand mx-auto" href="#">ZRX STORE</a>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <div class="section-card">
+        <div class="section-title"><div class="section-num">1</div> Pilih Game</div>
+        <div class="game-tabs">
+            <div class="game-card active" onclick="switchGame('ml', this)">
+                <img src="https://gcdn.pbrd.co/images/OInYlG0X6Wun.jpg?o=1" alt="ML">
+                <span>Mobile Legends</span>
+            </div>
+            <div class="game-card" onclick="switchGame('ff', this)">
+                <img src="https://gcdn.pbrd.co/images/vNlH8mS6HlPz.jpg?o=1" alt="FF">
+                <span>Free Fire</span>
+            </div>
+            <div class="game-card" onclick="switchGame('ffmax', this)">
+                <img src="https://gcdn.pbrd.co/images/B9p6N9G4nQ1l.jpg?o=1" alt="FF MAX">
+                <span>Free Fire MAX</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-card">
+        <div class="section-title"><div class="section-num">2</div> Lengkapi Data Akun</div>
+        <div class="row g-2">
+            <div class="col-8">
+                <input type="number" class="form-control form-control-lg" placeholder="Masukkan User ID" id="mainID">
+            </div>
+            <div class="col-4" id="zoneContainer">
+                <input type="number" class="form-control form-control-lg" placeholder="(Zone)" id="zoneID">
+            </div>
+        </div>
+    </div>
+
+    <div class="section-card">
+        <div class="section-title"><div class="section-num">3</div> Pilih Nominal Diamond</div>
+        <div class="dm-grid" id="diamondContainer">
+            </div>
+    </div>
+
+    <div class="section-card">
+        <div class="section-title"><div class="section-num">4</div> Metode Pembayaran</div>
+        <div class="payment-box">
+            <div>
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Gopay_logo.svg/1280px-Gopay_logo.svg.png" class="gopay-logo" alt="Gopay">
+                <span class="ms-2 fw-bold">Gopay (Otomatis)</span>
+            </div>
+            <div class="text-success small fw-bold">Dicek Otomatis</div>
+        </div>
+    </div>
+
+    <button class="btn-checkout mb-5" onclick="orderNow()">BAYAR SEKARANG</button>
+</div>
+
+<script>
+    const dataDiamond = {
+        'ml': [
+            {dm: '12 ', price: 'Rp 1.500'}, {dm: '52 ', price: 'Rp 3.500'},
+            {dm: '100 ', price: 'Rp 14.500'}, {dm: '350 ', price: 'Rp 70.000'},
+            {dm: '800 ', price: 'Rp 135.000'}, {dm: '1000 ', price: 'Rp 270.000'},
+            {dm: '3000 ', price: 'Rp 520.000'}, {dm: '6000 ', price: 'Rp 1.250.000'},
+            {dm: '18500 ', price: 'Rp 2.850.000'}
+        ],
+        'ff': [
+            {dm: '30 ', price: 'Rp 1.000'}, {dm: '120 ', price: 'Rp 9.500'},
+            {dm: '240 ', price: 'Rp 19.000'}, {dm: '455 ', price: 'Rp 46.000'},
+            {dm: '920 ', price: 'Rp 92.000'}, {dm: '3450 ', price: 'Rp 180.000'},
+            {dm: '5180 ', price: 'Rp 265.000'}, {dm: '9640 ', price: 'Rp 450.000'},
+            {dm: '17290 ', price: 'Rp 910.000'}
+        ],
+        'ffmax': [
+            {dm: '30 ', price: 'Rp 1.000'}, {dm: '200 ', price: 'Rp 10.000'},
+            {dm: '555 ', price: 'Rp 48.000'}, {dm: '890 ', price: 'Rp 98.000'},
+            {dm: '4450 ', price: 'Rp 190.000'}, {dm: '7180 ', price: 'Rp 280.000'}, 
+            {dm: '17500 ', price: 'Rp 1400.000'}
+        ]
+    };
+
+    let selectedProduct = null;
+
+    function renderDiamond(gameKey) {
+        const container = document.getElementById('diamondContainer');
+        container.innerHTML = '';
+        dataDiamond[gameKey].forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'dm-item';
+            div.onclick = function() {
+                document.querySelectorAll('.dm-item').forEach(i => i.classList.remove('active'));
+                div.classList.add('active');
+                selectedProduct = item;
+            };
+            div.innerHTML = `<div class="dm-val">${item.dm}</div><div class="dm-price">${item.price}</div>`;
+            container.appendChild(div);
+        });
+    }
+
+    function switchGame(game, el) {
+        document.querySelectorAll('.game-card').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+        renderDiamond(game);
+        document.getElementById('zoneContainer').style.display = (game === 'ml') ? 'block' : 'none';
+    }
+
+    function orderNow() {
+        const id = document.getElementById('mainID').value;
+        const zone = document.getElementById('zoneID').value;
+        if(!id || !selectedProduct) return alert("Lengkapi data dan pilih diamond!");
+        
+        const game = document.querySelector('.game-card.active span').innerText;
+        const targetID = (game === 'Mobile Legends') ? `${id}(${zone})` : id;
+        
+        alert(`ALUR PEMBAYARAN GOPAY:\n\nAnda membeli ${selectedProduct.dm} untuk ${game}.\nID: ${targetID}\nTotal: ${selectedProduct.price}\n\nKlik OK untuk membuka Aplikasi Gopay.`);
+    }
+
+    // Default Load
+    renderDiamond('ml');
+</script>
+
+</body>
+</html>
